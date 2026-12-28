@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>انتگرال‌گیری عددی</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>انتگرال‌گیری عددی</h1>
+    <p class="subtitle">سه روش: مستطیل (نقطه میانی)، ذوزنقه‌ای، سیمپسون.</p>
+
+    <!-- Controls (LTR so math inputs read naturally) -->
+    <div class="controls" dir="ltr">
+      <label>Method
+        <select id="method">
+          <option value="rectangle">Rectangle (Midpoint)</option>
+          <option value="trapezoidal">Trapezoidal</option>
+          <option value="simpsons">Simpson's</option>
+        </select>
+      </label>
+      <label>f(x)
+        <input id="function" type="text" value="sin(x)" placeholder="e.g. sin(x), x^2, ln(x)">
+      </label>
+      <label>a
+        <input id="a" type="text" value="0" placeholder="0, pi, -pi/2, e">
+      </label>
+      <label>b
+        <input id="b" type="text" value="pi" placeholder="pi, 2*pi, e, 3.5">
+      </label>
+      <label>n
+        <input id="n" type="number" step="1" value="10" min="1">
+      </label>
+      <button id="compute">Compute</button>
+    </div>
+
+    <div id="error" class="error" style="display:none;"></div>
+    <div id="result" class="result" style="display:none;"></div>
+    <div id="plot"></div>
+
+    <!-- ===== Supported syntax panel ===== -->
+    <section class="docs" dir="rtl">
+      <h2>پشتیبانی از توابع و عملگرها</h2>
+      <p>
+        در کادر <code>f(x)</code> می‌توانید یک عبارت ریاضی به‌صورت متن وارد کنید.
+      </p>
+
+      <div class="docs-grid">
+        <div class="docs-card">
+          <h3>عملگرها</h3>
+          <ul>
+            <li><code>+</code> جمع</li>
+            <li><code>-</code> تفریق (و منفی: <code>-x</code>)</li>
+            <li><code>*</code> ضرب</li>
+            <li><code>/</code> تقسیم</li>
+            <li><code>^</code> توان</li>
+            <li><code>( )</code> پرانتز</li>
+          </ul>
+        </div>
+
+        <div class="docs-card">
+          <h3>توابع مثلثاتی</h3>
+          <ul>
+            <li><code>sin(x)</code></li>
+            <li><code>cos(x)</code></li>
+            <li><code>tan(x)</code></li>
+            <li><code>asin(x)</code> &nbsp;(قوس‌سینوس)</li>
+            <li><code>acos(x)</code> &nbsp;(قوس‌کسینوس)</li>
+            <li><code>atan(x)</code> &nbsp;(قوس‌تانژانت)</li>
+          </ul>
+        </div>
+
+        <div class="docs-card">
+          <h3>توابع نمایی و لگاریتمی</h3>
+          <ul>
+            <li><code>exp(x)</code> &nbsp;(e<sup>x</sup>)</li>
+            <li><code>ln(x)</code> &nbsp;(لگاریتم طبیعی)</li>
+            <li><code>log(x)</code> &nbsp;(معادل <code>ln</code>)</li>
+            <li><code>log10(x)</code> &nbsp;(لگاریتم پایه ۱۰)</li>
+            <li><code>sqrt(x)</code> &nbsp;(جذر)</li>
+            <li><code>abs(x)</code> &nbsp;(قدر مطلق)</li>
+          </ul>
+        </div>
+
+        <div class="docs-card">
+          <h3>ثابت‌ها</h3>
+          <ul>
+            <li><code>pi</code> &nbsp;(≈ ۳٫۱۴۱۵۹)</li>
+            <li><code>e</code> &nbsp;(≈ ۲٫۷۱۸۲۸)</li>
+          </ul>
+        </div>
+
+        <div class="docs-card">
+          <h3>ضرب ضمنی</h3>
+          <p>نیازی به نوشتن <code>*</code> بین عدد و متغیر یا تابع نیست:</p>
+          <ul>
+            <li><code>2x</code> &nbsp;→ &nbsp;<code>2*x</code></li>
+            <li><code>3sin(x)</code> &nbsp;→ &nbsp;<code>3*sin(x)</code></li>
+            <li><code>x(x+1)</code> &nbsp;→ &nbsp;<code>x*(x+1)</code></li>
+          </ul>
+        </div>
+
+        <div class="docs-card">
+          <h3>مثال‌های معتبر</h3>
+          <ul>
+            <li><code>sin(x)</code></li>
+            <li><code>x^2 + 2x</code></li>
+            <li><code>ln(x)</code></li>
+            <li><code>exp(-x^2)</code></li>
+            <li><code>3sin(x) + cos(2x)</code></li>
+            <li><code>1/x</code></li>
+            <li><code>sqrt(1 - x^2)</code></li>
+          </ul>
+        </div>
+
+        <div class="docs-card">
+          <h3>مقادیر a و b</h3>
+          <p>در کادرهای <code>a</code> و <code>b</code> می‌توانید عدد، <code>pi</code>، <code>e</code>، یا عبارت‌های ساده بنویسید:</p>
+          <ul>
+            <li><code>0</code></li>
+            <li><code>3.5</code></li>
+            <li><code>pi</code></li>
+            <li><code>pi/2</code></li>
+            <li><code>-pi/2</code></li>
+            <li><code>2pi</code></li>
+            <li><code>e</code></li>
+            <li><code>e^2</code></li>
+            <li><code>1 + pi</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="docs-note">
+        <strong>توجه:</strong> اگر تابع در بازهٔ داده‌شده مجانب داشته باشد
+        (مثلاً <code>tan(x)</code> روی <code>[0, pi]</code> یا <code>1/x</code> روی
+        <code>[-1, 1]</code>) برنامه به‌جای پاسخ بی‌معنا، خطای خوانا نشان می‌دهد.
+      </p>
+    </section>
+
+  <script>
+    const METHOD_NAMES = {
+      rectangle: "Rectangle (Midpoint)",
+      trapezoidal: "Trapezoidal",
+      simpsons: "Simpson's"
+    };
+    const SHAPE_NAMES = {
+      rectangle: "Rectangles",
+      trapezoidal: "Trapezoids",
+      simpsons: "Simpson panels"
+    };
+
+    const computeBtn = document.getElementById("compute");
+    const errorBox   = document.getElementById("error");
+    const resultBox  = document.getElementById("result");
+    const plotDiv    = document.getElementById("plot");
+
+    let lastPayload = null;
+
+    computeBtn.addEventListener("click", async () => {
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+      resultBox.style.display = "none";
+
+      const payload = {
+        function: document.getElementById("function").value,
+        // Send a and b as raw strings — the server parses pi / e / expressions.
+        a: document.getElementById("a").value.trim(),
+        b: document.getElementById("b").value.trim(),
+        n: parseInt(document.getElementById("n").value, 10),
+        method: document.getElementById("method").value
+      };
+      lastPayload = payload;
+
+      try {
+        const resp = await fetch("/integrate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+          showError(data.error || "Unknown error");
+          return;
+        }
+        renderResult(data);
+      } catch (e) {
+        showError("Network error: " + e.message);
+      }
+    });
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+      resultBox.style.display = "none";
+    }
+
+    function renderResult(data) {
+      resultBox.textContent =
+        `${METHOD_NAMES[data.method]}  —  ∫ ≈ ${data.result.toFixed(6)}  (n = ${lastPayload.n})`;
+      resultBox.style.display = "block";
+      drawPlot(data);
+    }
+
+    function drawPlot(data) {
+      const traces = [];
+
+      traces.push({
+        x: data.curve.x,
+        y: data.curve.y,
+        mode: "lines",
+        type: "scatter",
+        name: "f(x)",
+        connectgaps: false,
+        line: { color: "black", width: 2 }
+      });
+
+      const shapeName = SHAPE_NAMES[data.method];
+
+      if (data.method === "rectangle") {
+        data.shapes.forEach((r, i) => {
+          traces.push({
+            x: [r.x - r.w / 2, r.x + r.w / 2, r.x + r.w / 2, r.x - r.w / 2, r.x - r.w / 2],
+            y: [0, 0, r.h, r.h, 0],
+            mode: "lines",
+            type: "scatter",
+            fill: "toself",
+            fillcolor: "rgba(0,100,255,0.3)",
+            line: { color: "black", width: 1 },
+            name: shapeName,
+            showlegend: i === 0,
+            hoverinfo: "skip"
+          });
+        });
+      } else if (data.method === "trapezoidal") {
+        data.shapes.forEach((poly, i) => {
+          const xs = poly.map(p => p[0]);
+          const ys = poly.map(p => p[1]);
+          traces.push({
+            x: xs,
+            y: ys,
+            mode: "lines",
+            type: "scatter",
+            fill: "toself",
+            fillcolor: "rgba(0,100,255,0.3)",
+            line: { color: "black", width: 1 },
+            name: shapeName,
+            showlegend: i === 0,
+            hoverinfo: "skip"
+          });
+        });
+      } else if (data.method === "simpsons") {
+        data.shapes.forEach((p, i) => {
+          traces.push({
+            x: p.x,
+            y: p.y,
+            mode: "lines",
+            type: "scatter",
+            fill: "tozeroy",
+            fillcolor: "rgba(0,100,255,0.3)",
+            line: { color: "black", width: 1 },
+            name: shapeName,
+            showlegend: i === 0,
+            hoverinfo: "skip"
+          });
+        });
+      }
+
+      const layout = {
+        title: `${METHOD_NAMES[data.method]} — ∫ ≈ ${data.result.toFixed(6)} (n = ${lastPayload.n})`,
+        xaxis: { title: "x" },
+        yaxis: { title: "y" },
+        hovermode: "closest",
+        showlegend: true,
+        margin: { t: 60, r: 30, b: 50, l: 50 }
+      };
+
+      Plotly.newPlot(plotDiv, traces, layout, { responsive: true });
+    }
+  </script>
+</body>
+</html>

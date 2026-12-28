@@ -1,0 +1,166 @@
+* { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f5f7fa;
+  color: #222;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 { margin-top: 0; margin-bottom: 4px; }
+.subtitle { color: #666; margin-top: 0; margin-bottom: 20px; }
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: end;
+  background: #fff;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.controls label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #555;
+}
+
+.controls input,
+.controls select {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: #fff;
+}
+
+.controls button {
+  padding: 10px 16px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.controls button:hover { background: #1d4ed8; }
+.controls button:active { background: #1e40af; }
+
+.error {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fee;
+  border: 1px solid #f99;
+  color: #900;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.result {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #eef;
+  border: 1px solid #ccd;
+  border-radius: 4px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 1.05rem;
+}
+
+#plot {
+  margin-top: 16px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  min-height: 520px;
+}
+
+/* ---------- Docs panel ---------- */
+.docs {
+  margin-top: 24px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.docs h2 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: 1.3rem;
+}
+
+.docs h3 {
+  margin: 0 0 8px 0;
+  font-size: 1rem;
+  color: #2563eb;
+}
+
+.docs p {
+  margin: 0 0 12px 0;
+  color: #444;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.docs code {
+  background: #f0f3f8;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  direction: ltr;
+  display: inline-block;
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.docs-card {
+  background: #f7f9fc;
+  border: 1px solid #e3e8ef;
+  border-radius: 6px;
+  padding: 12px 14px;
+}
+
+.docs-card ul {
+  margin: 0;
+  padding-right: 18px;
+  padding-left: 0;
+  list-style-position: inside;
+}
+
+.docs-card li {
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.docs-note {
+  background: #fff8e5;
+  border: 1px solid #f0d58a;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
