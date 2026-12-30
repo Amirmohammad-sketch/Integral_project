@@ -4,7 +4,7 @@ import numpy as np
 
 def integrate(f, a, b, n):
     if n < 1:
-        raise ValueError("n must be >= 1.")
+        raise ValueError("n باید دست‌کم 1 باشد.")
     h = (b - a) / n
     xs = np.linspace(a, b, n + 1)
     ys = np.asarray(f(xs), dtype=float)
@@ -14,7 +14,7 @@ def integrate(f, a, b, n):
 
 def sample_shapes(f, a, b, n):
     if n < 1:
-        raise ValueError("n must be >= 1.")
+        raise ValueError("n باید دست‌کم 1 باشد.")
     h = (b - a) / n
     xs = np.linspace(a, b, n + 1)
     ys = np.asarray(f(xs), dtype=float)

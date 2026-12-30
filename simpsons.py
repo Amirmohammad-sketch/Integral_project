@@ -4,9 +4,9 @@ import numpy as np
 
 def _check_even_n(n):
     if n < 2:
-        raise ValueError("Simpson's rule requires n >= 2 (and even).")
+        raise ValueError("قاعدهٔ سیمپسون به n دست‌کم 2 و زوج نیاز دارد.")
     if n % 2 != 0:
-        raise ValueError("Simpson's rule requires an even number of subintervals (n must be even).")
+        raise ValueError("قاعدهٔ سیمپسون به تعداد زوج زیربازه نیاز دارد (n باید زوج باشد).")
 
 
 def integrate(f, a, b, n):
@@ -20,7 +20,6 @@ def integrate(f, a, b, n):
 
 
 def _lagrange_quad(x0, y0, x1, y1, x2, y2):
-    """Return the quadratic through the three points (Lagrange form)."""
     def q(x):
         return (
             y0 * (x - x1) * (x - x2) / ((x0 - x1) * (x0 - x2))

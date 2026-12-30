@@ -1,166 +1,448 @@
+/* =============================================================
+   Mathematical notebook theme — Persian (RTL)
+   Paper #f7f5ee · grid #e7e3d6 · ink #1f1f1f
+   Accent #1e3a5f · error #a11d1d
+   ============================================================= */
+
+:root {
+  --paper: #f7f5ee;
+  --grid: #e7e3d6;
+  --ink: #1f1f1f;
+  --accent: #1e3a5f;
+  --error: #a11d1d;
+  --gridline-plot: #cfcabb;
+  --font-fa: "Amiri", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
 * { box-sizing: border-box; }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+html, body {
   margin: 0;
   padding: 0;
-  background: #f5f7fa;
-  color: #222;
+}
+
+html {
+  /* Render the whole page as if the browser zoom were at 150%. */
+  zoom: 0.95;
+}
+
+body {
+  font-family: var(--font-fa);
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 880px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 48px 24px 64px;
 }
 
-h1 { margin-top: 0; margin-bottom: 4px; }
-.subtitle { color: #666; margin-top: 0; margin-bottom: 20px; }
+/* ---------------- Header ---------------- */
+.page-header {
+  margin-bottom: 8px;
+}
 
-.controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+.page-title {
+  font-family: var(--font-fa);
+  font-size: 1.75rem;
+  font-weight: normal;
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  font-family: var(--font-fa);
+  font-style: italic;
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.75;
+}
+
+/* ---------------- Section headings ---------------- */
+.section-head {
+  font-family: var(--font-fa);
+  font-weight: normal;
+  font-size: 1.15rem;
+  border-top: 1px solid var(--ink);
+  padding-top: 20px;
+  margin: 40px 0 16px;
+  display: flex;
   gap: 12px;
-  align-items: end;
-  background: #fff;
-  padding: 16px;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  align-items: baseline;
 }
 
-.controls label {
+.section-num {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  opacity: 0.65;
+}
+
+/* ---------------- Form ---------------- */
+.form {
   display: flex;
   flex-direction: column;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #555;
+  gap: 14px;
 }
 
-.controls input,
-.controls select {
-  margin-top: 4px;
-  padding: 8px 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+.field {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.field-label {
+  font-family: var(--font-fa);
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+
+.field input[type="text"],
+.field input[type="number"] {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-mono);
   font-size: 1rem;
-  font-family: inherit;
-  background: #fff;
-}
-
-.controls button {
-  padding: 10px 16px;
-  background: #2563eb;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.controls button:hover { background: #1d4ed8; }
-.controls button:active { background: #1e40af; }
-
-.error {
-  margin-top: 12px;
-  padding: 10px 14px;
-  background: #fee;
-  border: 1px solid #f99;
-  color: #900;
-  border-radius: 4px;
-  font-size: 0.95rem;
-}
-
-.result {
-  margin-top: 12px;
-  padding: 10px 14px;
-  background: #eef;
-  border: 1px solid #ccd;
-  border-radius: 4px;
-  font-family: "SF Mono", Menlo, Consolas, monospace;
-  font-size: 1.05rem;
-}
-
-#plot {
-  margin-top: 16px;
-  background: #fff;
-  border-radius: 8px;
-  padding: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  min-height: 520px;
-}
-
-/* ---------- Docs panel ---------- */
-.docs {
-  margin-top: 24px;
-  background: #fff;
-  border-radius: 8px;
-  padding: 20px 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.docs h2 {
-  margin-top: 0;
-  margin-bottom: 8px;
-  font-size: 1.3rem;
-}
-
-.docs h3 {
-  margin: 0 0 8px 0;
-  font-size: 1rem;
-  color: #2563eb;
-}
-
-.docs p {
-  margin: 0 0 12px 0;
-  color: #444;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.docs code {
-  background: #f0f3f8;
-  padding: 2px 6px;
-  border-radius: 3px;
-  font-family: "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.9em;
+  color: var(--ink);
+  outline: none;
   direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+.field input::placeholder {
+  color: var(--ink);
+  opacity: 0.35;
+}
+
+.field input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------- Method segmented control ---------------- */
+.method-segmented {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.method-btn {
+  padding: 7px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-fa);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 60ms, color 60ms;
+}
+
+.method-btn + .method-btn {
+  margin-inline-start: -1.5px;
+}
+
+.method-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.method-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+  position: relative;
+  z-index: 1;
+}
+
+.method-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+/* ---------------- Button row ---------------- */
+.button-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.btn-compute {
+  padding: 8px 24px;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-fa);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 60ms, color 60ms;
+}
+
+.btn-compute:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-compute:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.btn-compute:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------- Error banner ---------------- */
+.error {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--error);
+  background: var(--paper);
+  color: var(--error);
+  font-family: var(--font-fa), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+
+/* ---------------- Result block ---------------- */
+.result {
+  margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.result-statement {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+.result-int em {
+  font-style: italic;
+}
+
+.result-int sub,
+.result-int sup {
+  font-size: 0.75em;
+  font-family: var(--font-mono);
+}
+
+.result-value {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: normal;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.result-caption {
+  margin-top: 12px;
+  font-family: var(--font-fa);
+  font-size: 0.85em;
+  opacity: 0.75;
+  direction: rtl;
+}
+
+.inline-latin {
+  font-family: var(--font-mono);
+  unicode-bidi: isolate;
+}
+
+/* ---------------- Plot ---------------- */
+#plot {
+  width: 100%;
+  min-height: 520px;
+  margin-top: 8px;
+}
+
+/* ---------------- Syntax section ---------------- */
+.syntax-section {
+  margin-top: 40px;
+}
+
+.syntax-section details {
+  border: 1px solid var(--ink);
+  padding: 12px 16px;
+  background: var(--paper);
+}
+
+.syntax-section summary {
+  font-family: var(--font-fa);
+  font-size: 1rem;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.syntax-section summary::-webkit-details-marker { display: none; }
+
+.syntax-section summary::before {
+  content: "▸";
   display: inline-block;
+  margin-inline-end: 2px;
+  transition: transform 60ms;
+}
+
+.syntax-section details[open] summary::before {
+  transform: rotate(90deg);
 }
 
 .docs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
 }
 
-.docs-card {
-  background: #f7f9fc;
-  border: 1px solid #e3e8ef;
-  border-radius: 6px;
-  padding: 12px 14px;
+.docs-card h3 {
+  font-family: var(--font-fa);
+  font-weight: normal;
+  font-size: 0.95rem;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--grid);
+  padding-bottom: 4px;
 }
 
 .docs-card ul {
+  list-style: none;
+  padding: 0;
   margin: 0;
-  padding-right: 18px;
-  padding-left: 0;
-  list-style-position: inside;
 }
 
 .docs-card li {
-  margin-bottom: 4px;
   font-size: 0.9rem;
-  line-height: 1.6;
+  line-height: 1.8;
+}
+
+.docs-card code {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  background: transparent;
+  padding: 1px 4px;
+  border: 1px solid var(--grid);
+  direction: ltr;
+  display: inline-block;
+}
+
+.docs-card p {
+  font-size: 0.9rem;
+  margin: 0 0 6px;
+  line-height: 1.8;
 }
 
 .docs-note {
-  background: #fff8e5;
-  border: 1px solid #f0d58a;
-  border-radius: 4px;
+  margin-top: 16px;
   padding: 10px 14px;
-  margin-top: 8px;
+  border: 1px solid var(--ink);
+  font-family: var(--font-fa);
   font-size: 0.9rem;
+  background: var(--paper);
+  line-height: 1.8;
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 640px) {
+  .container {
+    padding: 32px 16px 48px;
+  }
+
+  .field {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    align-items: start;
+  }
+
+  .result-value {
+    font-size: 1.75rem;
+  }
+
+  .button-row {
+    justify-content: stretch;
+  }
+
+  .btn-compute {
+    width: 100%;
+  }
+
+  .method-segmented {
+    width: 100%;
+  }
+
+  .method-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 7px 6px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .docs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------- Plotly modebar ---------------- */
+.modebar {
+  background: transparent !important;
+  box-shadow: none !important;
+  top: 8px !important;
+  right: 8px !important;
+  border-radius: 0 !important;
+}
+
+.modebar-group {
+  border: 1px solid #1f1f1f;
+  background: #f7f5ee;
+  border-radius: 0 !important;
+}
+
+.modebar-btn {
+  border-radius: 0 !important;
+}
+
+.modebar-btn path {
+  fill: #1f1f1f !important;
+  opacity: 0.75;
+}
+
+.modebar-btn:hover path {
+  opacity: 1;
+}
+
+.modebar-btn.active path {
+  fill: #f7f5ee !important;
+}
+
+.modebar-btn.active {
+  background: #1f1f1f !important;
 }
