@@ -24,7 +24,7 @@ html, body {
 
 html {
   /* Render the whole page as if the browser zoom were at 150%. */
-  zoom: 1.25;
+  zoom: 1.2;
 }
 
 body {
