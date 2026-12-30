@@ -66,10 +66,17 @@
     <div id="result" class="result" style="display:none;"></div>
 
     <!-- ================= §3 نمودار ================= -->
-    <h2 class="section-head"><span class="section-num">§3</span> نمودار</h2>
+    <h2 class="section-head">
+      <span class="section-num">§3</span> نمودار
+      <label class="equal-axes-label">
+        <input type="checkbox" id="equal-axes" checked>
+        <span>مقیاس برابر (۱:۱)</span>
+      </label>
+      <span id="equal-axes-note" class="equal-axes-note" hidden>بازهٔ داده برای نمایش ۱:۱ مناسب نیست؛ خودکار تنظیم شد.</span>
+    </h2>
 
     <div id="plot" dir="ltr"></div>
-
+	
     <!-- ================= §4 راهنمای نگارش ================= -->
     <section class="syntax-section">
       <details open>
@@ -193,6 +200,7 @@
     const plotDiv    = document.getElementById("plot");
 
     let lastPayload = null;
+	let lastResult = null;
 
     /* ============================================================
        Method segmented control
@@ -272,6 +280,7 @@
        Result rendering — math-statement format (Latin, LTR)
        ============================================================ */
     function renderResult(data) {
+	  lastResult = data;
       const a = escapeHtml(lastPayload.a || "a");
       const b = escapeHtml(lastPayload.b || "b");
       const fn = escapeHtml((lastPayload.function || "f(x)").trim() || "f(x)");
@@ -294,6 +303,77 @@
       resultBox.style.display = "block";
       drawPlot(data);
     }
+	
+    /* ============================================================
+       Equal-axis (1:1) helpers
+       ============================================================ */
+    function computeEqualAxes(data) {
+      // x-range from curve endpoints (curve.x = linspace(a, b, 500))
+      const xs = (data && data.curve && data.curve.x) || [];
+      const xRange = xs.length >= 2 ? (xs[xs.length - 1] - xs[0]) : 0;
+
+      // y-range from curve + shapes (so axis covers everything drawn)
+      let yMin = Infinity;
+      let yMax = -Infinity;
+      const addY = (v) => {
+        if (typeof v === "number" && isFinite(v)) {
+          if (v < yMin) yMin = v;
+          if (v > yMax) yMax = v;
+        }
+      };
+
+      if (data && data.curve && data.curve.y) {
+        for (const v of data.curve.y) addY(v);
+      }
+      if (data && data.shapes) {
+        if (data.method === "rectangle") {
+          for (const r of data.shapes) {
+            addY(r.y0);
+            addY(r.y0 + r.h);
+          }
+        } else if (data.method === "trapezoidal") {
+          for (const poly of data.shapes) {
+            for (const pt of poly) addY(pt[1]);
+          }
+        } else if (data.method === "simpsons") {
+          for (const p of data.shapes) {
+            for (const v of p.y) addY(v);
+          }
+        }
+      }
+      // Fill regions extend to y = 0; include it so the axis covers them fully.
+      addY(0);
+
+      const yRange = (isFinite(yMin) && isFinite(yMax)) ? (yMax - yMin) : 0;
+      const ratio = (xRange > 0 && yRange > 0) ? (yRange / xRange) : 1;
+
+      const userWantsEqual = document.getElementById("equal-axes").checked;
+      const extremeRange = (ratio > 4) || (ratio < 0.25);
+      const useEqual = userWantsEqual && !extremeRange;
+      const showNote = userWantsEqual && extremeRange;
+
+      return { useEqual, showNote };
+    }
+
+    /* ============================================================
+       Equal-axis checkbox — re-layout only, no re-fetch, no newPlot
+       ============================================================ */
+    document.getElementById("equal-axes").addEventListener("change", () => {
+      if (!lastResult) return;
+      const eq = computeEqualAxes(lastResult);
+      if (eq.useEqual) {
+        Plotly.relayout(plotDiv, {
+          "yaxis.scaleanchor": "x",
+          "yaxis.scaleratio": 1
+        });
+      } else {
+        Plotly.relayout(plotDiv, {
+          "yaxis.scaleanchor": null,
+          "yaxis.scaleratio": null
+        });
+      }
+      document.getElementById("equal-axes-note").hidden = !eq.showNote;
+    });
 
     /* ============================================================
        Plot — Plotly labels stay English per spec
@@ -393,6 +473,27 @@
       const aLabel = lastPayload ? lastPayload.a : "";
       const bLabel = lastPayload ? lastPayload.b : "";
 
+      const eq = computeEqualAxes(data);
+
+      const yaxis = {
+        title: { text: "y", font: { family: SERIF, color: INK } },
+        gridcolor: GRID_LINE,
+        gridwidth: 1,
+        linecolor: INK,
+        linewidth: 1,
+        zerolinecolor: INK,
+        zerolinewidth: 1,
+        showline: true,
+        mirror: false,
+        ticks: "outside",
+        tickcolor: INK,
+        tickfont: { family: SERIF, color: INK }
+      };
+      if (eq.useEqual) {
+        yaxis.scaleanchor = "x";
+        yaxis.scaleratio = 1;
+      }
+
       const layout = {
         title: {
           text: "f(x) on [" + aLabel + ", " + bLabel + "]",
@@ -417,20 +518,7 @@
           tickcolor: INK,
           tickfont: { family: SERIF, color: INK }
         },
-        yaxis: {
-          title: { text: "y", font: { family: SERIF, color: INK } },
-          gridcolor: GRID_LINE,
-          gridwidth: 1,
-          linecolor: INK,
-          linewidth: 1,
-          zerolinecolor: INK,
-          zerolinewidth: 1,
-          showline: true,
-          mirror: false,
-          ticks: "outside",
-          tickcolor: INK,
-          tickfont: { family: SERIF, color: INK }
-        },
+		yaxis: yaxis,
         hovermode: "x unified",
         showlegend: true,
         legend: {
@@ -445,6 +533,8 @@
         },
         margin: { t: 64, r: 30, b: 56, l: 64 }
       };
+
+      document.getElementById("equal-axes-note").hidden = !eq.showNote;
 
       Plotly.newPlot(plotDiv, traces, layout, {
         responsive: true,
