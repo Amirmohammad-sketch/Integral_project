@@ -118,17 +118,42 @@ def integrate_route():
         if not np.isfinite(result):
             return jsonify({"error": "انتگرال محاسبه‌شده متناهی نیست."}), 400
 
+                # ---- Bug B (v2): dense curve with a LOCAL spike detector ----
+        # Non-finite values stay NaN.  A finite y_i is treated as a spike if
+        #     |y_i| > 8 * max(local_median, 1e-12)
+        # where local_median is the median of |y_j| over j in [i-4, i+4],
+        # j != i, restricted to finite samples.  Smooth steep functions such
+        # as exp(x) on [-3, 3] have |y_i| / local_median ~ 1 and are left
+        # untouched; genuine pole spikes (tan near pi/2, 1/x near 0) have
+        # ratios well above 8 and are clipped.  The global median is never
+        # used here.
         curve_x = np.linspace(a, b, 500)
         try:
             curve_y = np.asarray(f(curve_x), dtype=float)
         except Exception as e:
             return jsonify({"error": f"ارزیابی تابع ناموفق بود: {e}"}), 400
 
-        finite_mask = np.isfinite(curve_y)
-        if np.any(finite_mask):
-            med = np.median(np.abs(curve_y[finite_mask]))
-            clip = max(10.0 * med, 10.0)
-            curve_y = np.where(np.abs(curve_y) > clip, np.nan, curve_y)
+        curve_y = np.asarray(curve_y, dtype=float)
+        n_pts = curve_y.shape[0]
+        local_nan = ~np.isfinite(curve_y)
+        abs_y_orig = np.where(local_nan, 0.0, np.abs(curve_y))
+        spike_mask = np.zeros(n_pts, dtype=bool)
+        for i in range(n_pts):
+            if local_nan[i]:
+                continue
+            lo = max(0, i - 4)
+            hi = min(n_pts, i + 5)
+            neighbor_vals = []
+            for j in range(lo, hi):
+                if j == i or local_nan[j]:
+                    continue
+                neighbor_vals.append(abs_y_orig[j])
+            if not neighbor_vals:
+                continue
+            m_i = float(np.median(neighbor_vals))
+            if abs_y_orig[i] > 8.0 * max(m_i, 1e-12):
+                spike_mask[i] = True
+        curve_y = np.where(spike_mask, np.nan, curve_y)
 
         curve = {
             "x": [float(v) for v in curve_x],
